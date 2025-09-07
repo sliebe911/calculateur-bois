@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculateur de Bois - Serre</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background:#f9f9f9; color:#333; }
+    h1 { text-align: center; }
+    .card { background:#fff; padding:20px; border-radius:12px; max-width:400px; margin:20px auto; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+    label { display:block; margin-top:10px; font-weight:bold; }
+    input, select { width:100%; padding:8px; margin-top:5px; border:1px solid #ccc; border-radius:6px; }
+    button { margin-top:20px; width:100%; padding:12px; background:#2d89ef; color:#fff; border:none; border-radius:6px; font-size:16px; cursor:pointer; }
+    button:hover { background:#1b5dab; }
+    .result { margin-top:20px; font-size:18px; font-weight:bold; text-align:center; }
+  </style>
+</head>
+<body>
+  <h1>Calculateur Bois - Serre</h1>
+  <div class="card">
+    <label for="essence">Essence du bois</label>
+    <select id="essence">
+      <option value="erable">Érable (4.5 kWh/kg)</option>
+      <option value="chene">Chêne (4.2 kWh/kg)</option>
+      <option value="bouleau">Bouleau (4.3 kWh/kg)</option>
+      <option value="epinette">Épinette (4.0 kWh/kg)</option>
+      <option value="peuplier">Peuplier (3.8 kWh/kg)</option>
+    </select>
+
+    <label for="humidite">Humidité du bois (%)</label>
+    <input type="number" id="humidite" value="20">
+
+    <label for="tempInt">Température intérieure souhaitée (°C)</label>
+    <input type="number" id="tempInt" value="20">
+
+    <label for="tempExt">Température extérieure prévue (°C)</label>
+    <input type="number" id="tempExt" value="-5">
+
+    <label for="heures">Durée de la nuit (heures)</label>
+    <input type="number" id="heures" value="10">
+
+    <button onclick="calculer()">Calculer</button>
+    <div class="result" id="resultat"></div>
+  </div>
+
+  <script>
+    const essences = {
+      erable: 4.5,
+      chene: 4.2,
+      bouleau: 4.3,
+      epinette: 4.0,
+      peuplier: 3.8
+    };
+
+    function calculer() {
+      const essence = document.getElementById('essence').value;
+      const humidite = parseFloat(document.getElementById('humidite').value);
+      const tempInt = parseFloat(document.getElementById('tempInt').value);
+      const tempExt = parseFloat(document.getElementById('tempExt').value);
+      const heures = parseFloat(document.getElementById('heures').value);
+
+      // Paramètres serre
+      const surface = 400; // m² surface approx. pour serre 21x50 pieds
+      const U = 5; // W/m²K (isolation moyenne serre poly)
+      const rendement = 0.75;
+
+      const deltaT = tempInt - tempExt;
+      const besoin = (U * surface * deltaT * heures) / 1000; // kWh
+
+      const pci = essences[essence];
+
+      let correction = 1.0;
+      if (humidite > 20 && humidite <= 30) correction = 1.2;
+      else if (humidite > 30 && humidite <= 40) correction = 1.35;
+      else if (humidite > 40) correction = 1.5;
+
+      const kg = besoin / (pci * rendement) * correction;
+
+      document.getElementById('resultat').innerHTML = 
+        `Besoin ≈ ${besoin.toFixed(1)} kWh <br> Bois requis ≈ ${kg.toFixed(1)} kg`;
+    }
+  </script>
+</body>
+</html>
